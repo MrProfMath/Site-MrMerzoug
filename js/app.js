@@ -64,8 +64,19 @@ function updateCourseResults() {
       <h3 class="chapter-heading"><span class="chapter-number">${index + 1}</span>${escapeHTML(group.name)}</h3>
       <div class="course-grid">${group.lessons.map(lesson => {
         const resources = [];
-        if (lesson.pdf && safeURL(lesson.pdf)) resources.push(`<a class="resource-link" href="${escapeHTML(safeURL(lesson.pdf))}" target="_blank" rel="noopener">▤ Ouvrir le document</a>`);
-        (lesson.videos || []).forEach(video => {
+const pdfItems = Array.isArray(lesson.pdfs)
+  ? lesson.pdfs
+  : lesson.pdf
+    ? [{ title: "Ouvrir le document", file: lesson.pdf }]
+    : [];
+pdfItems.forEach(pdf => {
+  const rawPath = typeof pdf === "string" ? pdf : (pdf.fichier || pdf.file || pdf.url || "");
+  const label = typeof pdf === "string" ? "Ouvrir le document" : (pdf.titre || pdf.title || "Ouvrir le document");
+  const url = safeURL(encodeURI(rawPath));
+  if (url) resources.push(`<a class="resource-link" href="${escapeHTML(url)}" target="_blank" rel="noopener">▤ ${escapeHTML(label)}</a>`);
+});
+
+         (lesson.videos || []).forEach(video => {
           const url = safeURL(video.url);
           if (url) resources.push(`<a class="resource-link" href="${escapeHTML(url)}" target="_blank" rel="noopener">▶ ${escapeHTML(video.title || "Voir la vidéo")}</a>`);
         });
