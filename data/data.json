@@ -31,10 +31,10 @@
   "chapters": [
     {
       "id": "ch1",
-      "name": "Chapitre 1 — Les fonctions",
+      "name": "Chapitre 1 et 2 — Géométrie analytique et systèmes d'équations ",
       "lessons": [
         {
-          "title": "Introduction aux fonctions",
+          "title": "Géométrie analytique et systèmes d'équations",
           "date": "2026-12-10",
           "summary": "Reconnaître une relation, distinguer une fonction et comprendre les différentes représentations.",
           "keywords": [
@@ -43,7 +43,7 @@
             "variable",
             "représentation"
           ],
-          "pdf": "documents/chapitre-1/cours1.pdf",
+          "pdf": "documents/Chap1et2/Corrige-revision.pdf",
           "videos": [
             {
               "title": "Comprendre les fonctions",
