@@ -31,17 +31,17 @@
   "chapters": [
     {
       "id": "ch1",
-      "name": "Chapitre 1 et 2 — Géométrie analytique et systèmes d'équations ",
+      "name": "Chap 1 et 2 ",
       "lessons": [
         {
           "title": "Géométrie analytique et systèmes d'équations",
           "date": "2026-12-10",
-          "summary": "Reconnaître une relation, distinguer une fonction et comprendre les différentes représentations.",
+          "summary": "Calcul des distance - Point de partage - Point milieu.",
           "keywords": [
-            "relation",
-            "fonction",
-            "variable",
-            "représentation"
+            "partage",
+            "distance",
+            "milieu",
+            "pente"
           ],
           "pdf": "documents/Chap1et2/Corrige-revision.pdf",
           "videos": [
