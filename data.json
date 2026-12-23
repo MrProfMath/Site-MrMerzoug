@@ -1,0 +1,151 @@
+{
+  "site": {
+    "title": "Mon espace de mathématiques",
+    "schoolLevel": "Secondaire",
+    "teacherName": "Votre nom ou votre groupe",
+    "lastUpdated": "2026-12-23"
+  },
+  "announcements": [
+    {
+      "title": "Bienvenue sur ton espace de mathématiques",
+      "date": "2026-12-23",
+      "type": "info",
+      "priority": "medium",
+      "message": "Consulte régulièrement cette page pour retrouver les notes de cours, les ressources et les dates importantes."
+    },
+    {
+      "title": "Exemple : examen du chapitre 1",
+      "date": "2027-01-15",
+      "type": "evaluation",
+      "priority": "high",
+      "message": "Révise les notions du chapitre et refais les exercices vus en classe."
+    },
+    {
+      "title": "Exemple : récupération du jeudi",
+      "date": "2027-01-07",
+      "type": "reminder",
+      "priority": "medium",
+      "message": "Apporte tes questions, tes notes de cours et les exercices que tu souhaites revoir."
+    }
+  ],
+  "chapters": [
+    {
+      "id": "ch1",
+      "name": "Chapitre 1 — Les fonctions",
+      "lessons": [
+        {
+          "title": "Introduction aux fonctions",
+          "date": "2026-12-10",
+          "summary": "Reconnaître une relation, distinguer une fonction et comprendre les différentes représentations.",
+          "keywords": [
+            "relation",
+            "fonction",
+            "variable",
+            "représentation"
+          ],
+          "pdf": "documents/chapitre-1/cours1.pdf",
+          "videos": [
+            {
+              "title": "Comprendre les fonctions",
+              "url": "https://www.youtube.com/results?search_query=introduction+aux+fonctions+mathematiques"
+            }
+          ]
+        },
+        {
+          "title": "Domaine et image",
+          "date": "2026-12-12",
+          "summary": "Déterminer le domaine et l'image d'une fonction à partir d'une représentation graphique.",
+          "keywords": [
+            "domaine",
+            "image",
+            "graphique"
+          ],
+          "pdf": "",
+          "videos": []
+        }
+      ]
+    },
+    {
+      "id": "ch2",
+      "name": "Chapitre 2 — Les fonctions affines",
+      "lessons": [
+        {
+          "title": "La règle d'une fonction affine",
+          "date": "2026-12-16",
+          "summary": "Interpréter les paramètres a et b dans la règle f(x) = ax + b.",
+          "keywords": [
+            "affine",
+            "pente",
+            "ordonnée à l'origine",
+            "règle"
+          ],
+          "pdf": "",
+          "videos": [
+            {
+              "title": "La fonction affine",
+              "url": "https://www.youtube.com/results?search_query=fonction+affine+secondaire"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "evaluations": [
+    {
+      "title": "Examen — Les fonctions",
+      "date": "2027-01-15",
+      "type": "Examen",
+      "subject": "Mathématiques",
+      "competency": "Déployer un raisonnement mathématique",
+      "topics": [
+        "Relations et fonctions",
+        "Domaine et image",
+        "Lecture graphique"
+      ],
+      "allowed": "Règle, calculatrice et matériel autorisé en classe."
+    },
+    {
+      "title": "Quiz — Fonctions affines",
+      "date": "2026-12-16",
+      "type": "Quiz",
+      "subject": "Mathématiques",
+      "competency": "Utiliser des concepts et des processus",
+      "topics": [
+        "Pente",
+        "Ordonnée à l'origine",
+        "Règle affine"
+      ],
+      "allowed": "Aucun document."
+    }
+  ],
+  "practicalInfo": [
+    {
+      "icon": "✓",
+      "title": "Règles de classe",
+      "text": "Arrive à l'heure, apporte ton matériel, participe activement et respecte les autres. Les travaux doivent être remis aux dates prévues."
+    },
+    {
+      "icon": "◷",
+      "title": "Récupération",
+      "text": "Exemple : jeudi de 12 h 15 à 12 h 45. Confirme les disponibilités et le local avec ton enseignant."
+    },
+    {
+      "icon": "↗",
+      "title": "Liens utiles",
+      "links": [
+        {
+          "label": "Mozaïk Portail",
+          "url": "https://portailparents.ca/"
+        },
+        {
+          "label": "Microsoft Teams",
+          "url": "https://teams.microsoft.com/"
+        },
+        {
+          "label": "Alloprof",
+          "url": "https://www.alloprof.qc.ca/"
+        }
+      ]
+    }
+  ]
+}
