@@ -43,8 +43,17 @@
             "milieu",
             "pente"
           ],
-          "pdf": "documents/Chap1et2/Corrige-revision.pdf",
-          "pdf": "documents/Chap1et2/Systèmes - Notes.pdf",
+        
+          "pdfs": [
+  {
+    "titre": "Corrigé révision",
+    "fichier": "documents/chap1et2/Corrige-revision.pdf"
+  },
+  {
+    "titre": "Systèmes - Notes",
+    "fichier": "documents/chap1et2/Systèmes - Notes.pdf"
+  }
+]
           "videos": [
             {
               "title": "Point de partage",
