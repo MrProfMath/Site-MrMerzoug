@@ -1,8 +1,10 @@
 {
   "site": {
     "title": "Mon espace de mathématiques",
+    "subtitle": "Notes de cours, évaluations et ressources",
     "schoolLevel": "Secondaire",
     "teacherName": "Votre nom ou votre groupe",
+    "schoolYear": "2026–2027",
     "lastUpdated": "2026-12-23"
   },
   "announcements": [
@@ -28,8 +30,6 @@
       "message": "Apporte tes questions, tes notes de cours et les exercices que tu souhaites revoir."
     }
   ],
-  
-{
   "lessons": [
     {
       "id": "chap1et2-revision",
@@ -67,10 +67,7 @@
         }
       ]
     }
-  ]
-}
-
-  
+  ],
   "evaluations": [
     {
       "title": "Examen — Les fonctions",
