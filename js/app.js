@@ -1,6 +1,11 @@
 const $ = (selector) => document.querySelector(selector);
 
-let allLessons = [];
+let siteData = {
+  announcements: [],
+  lessons: [],
+  assessments: [],
+  info: {}
+};
 
 function escapeHTML(value = "") {
   return String(value)
@@ -14,9 +19,7 @@ function escapeHTML(value = "") {
 function safeURL(rawUrl) {
   if (!rawUrl || typeof rawUrl !== "string") return "";
   const trimmed = rawUrl.trim();
-  if (/^(https?:\/\/|mailto:)/i.test(trimmed)) {
-    return trimmed;
-  }
+  if (/^(https?:\/\/|mailto:)/i.test(trimmed)) return trimmed;
   if (/^(\.\/|\/|documents\/|data\/|css\/|js\/)/i.test(trimmed)) {
     return encodeURI(trimmed);
   }
@@ -25,9 +28,9 @@ function safeURL(rawUrl) {
 
 function formatDate(dateStr) {
   if (!dateStr) return "";
-  const date = new Date(dateStr);
-  if (Number.isNaN(date.getTime())) return dateStr;
-  return date.toLocaleDateString("fr-CA", {
+  const parsed = new Date(`${dateStr}T12:00:00`);
+  if (Number.isNaN(parsed.getTime())) return dateStr;
+  return parsed.toLocaleDateString("fr-CA", {
     year: "numeric",
     month: "long",
     day: "numeric"
@@ -35,134 +38,199 @@ function formatDate(dateStr) {
 }
 
 function normalizePdfs(lesson) {
-  if (Array.isArray(lesson.pdfs) && lesson.pdfs.length > 0) {
-    return lesson.pdfs;
-  }
-  if (lesson.pdf) {
-    return [{ titre: "Ouvrir le document", fichier: lesson.pdf }];
-  }
+  if (Array.isArray(lesson.pdfs) && lesson.pdfs.length > 0) return lesson.pdfs;
+  if (lesson.pdf) return [{ titre: "Ouvrir le document", fichier: lesson.pdf }];
   return [];
 }
 
-function populateChapterFilter(lessons) {
+function renderAnnouncements(items = []) {
+  const el = $("#announcements-list");
+  if (!el) return;
+  const sorted = [...items].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+  el.innerHTML = sorted.map((a) => {
+    const typeKey = (a.type || "Info").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    return `
+      <article class="card">
+        <span class="badge badge-${escapeHTML(typeKey)}">${escapeHTML(a.type || "Info")}</span>
+        <div class="meta mt-sm">${escapeHTML(formatDate(a.date))}</div>
+        <h4>${escapeHTML(a.title || "")}</h4>
+        <p>${escapeHTML(a.message || "")}</p>
+      </article>
+    `;
+  }).join("");
+}
+
+function populateChapterFilter(lessons = []) {
   const select = $("#chapter-filter");
   if (!select) return;
-
   const chapters = new Map();
-  lessons.forEach((lesson) => {
-    if (lesson.chapterId && !chapters.has(lesson.chapterId)) {
-      chapters.set(lesson.chapterId, lesson.chapterName || lesson.chapterId);
+  lessons.forEach((l) => {
+    if (l.chapterId && !chapters.has(l.chapterId)) {
+      chapters.set(l.chapterId, l.chapterName || l.chapterId);
     }
   });
-
-  const currentValue = select.value || "all";
+  const previous = select.value || "all";
   select.innerHTML = `<option value="all">Tous les chapitres</option>`;
   chapters.forEach((name, id) => {
-    const option = document.createElement("option");
-    option.value = id;
-    option.textContent = name;
-    select.appendChild(option);
+    const opt = document.createElement("option");
+    opt.value = id;
+    opt.textContent = name;
+    select.appendChild(opt);
   });
-  select.value = chapters.has(currentValue) ? currentValue : "all";
+  select.value = chapters.has(previous) ? previous : "all";
 }
 
 function updateCourseResults() {
   const query = ($("#course-search")?.value || "").trim().toLocaleLowerCase("fr");
   const chapter = $("#chapter-filter")?.value || "all";
 
-  const matching = allLessons.filter((lesson) => {
+  const matching = (siteData.lessons || []).filter((lesson) => {
     const haystack = [
       lesson.title,
       lesson.summary,
       lesson.chapterName,
       ...(lesson.keywords || [])
-    ]
-      .join(" ")
-      .toLocaleLowerCase("fr");
-
+    ].join(" ").toLocaleLowerCase("fr");
     return haystack.includes(query) && (chapter === "all" || lesson.chapterId === chapter);
   });
 
   const grouped = new Map();
   matching.forEach((lesson) => {
-    const chapterId = lesson.chapterId || "autre";
-    const chapterName = lesson.chapterName || "Autres ressources";
-    if (!grouped.has(chapterId)) {
-      grouped.set(chapterId, { name: chapterName, lessons: [] });
-    }
-    grouped.get(chapterId).lessons.push(lesson);
+    const id = lesson.chapterId || "autre";
+    if (!grouped.has(id)) grouped.set(id, { name: lesson.chapterName || "Autres ressources", lessons: [] });
+    grouped.get(id).lessons.push(lesson);
   });
 
-  const listEl = $("#courses-list");
-  if (!listEl) return;
-
-  listEl.innerHTML = [...grouped.values()]
-    .map((group, index) => `
+  const container = $("#courses-list");
+  if (container) {
+    container.innerHTML = [...grouped.values()].map((group, idx) => `
       <section class="chapter-block">
-        <h3 class="chapter-heading"><span class="chapter-number">${index + 1}</span>${escapeHTML(group.name)}</h3>
-        <div class="course-grid">${group.lessons
-          .map((lesson) => {
-            const resources = [];
-
-            normalizePdfs(lesson).forEach((pdf) => {
-              const rawPath = typeof pdf === "string" ? pdf : (pdf.fichier || pdf.file || pdf.url || "");
-              const label = typeof pdf === "string" ? "Ouvrir le document" : (pdf.titre || pdf.title || "Ouvrir le document");
-              const url = safeURL(rawPath);
-              if (url) {
-                resources.push(
-                  `<a class="resource-link" href="${escapeHTML(url)}" target="_blank" rel="noopener">▤ ${escapeHTML(label)}</a>`
-                );
-              }
-            });
-
-            (lesson.videos || []).forEach((video) => {
-              const rawUrl = typeof video === "string" ? video : (video.url || "");
-              const label = typeof video === "string" ? "Voir la vidéo" : (video.title || video.titre || "Voir la vidéo");
-              const url = safeURL(rawUrl);
-              if (url) {
-                resources.push(
-                  `<a class="resource-link" href="${escapeHTML(url)}" target="_blank" rel="noopener">▶ ${escapeHTML(label)}</a>`
-                );
-              }
-            });
-
-            return `<article class="course-card">
+        <h3 class="chapter-heading"><span class="chapter-number">${idx + 1}</span>${escapeHTML(group.name)}</h3>
+        <div class="course-grid">${group.lessons.map((lesson) => {
+          const links = [];
+          normalizePdfs(lesson).forEach((pdf) => {
+            const raw = typeof pdf === "string" ? pdf : (pdf.fichier || pdf.file || pdf.url || "");
+            const label = typeof pdf === "string" ? "Ouvrir le PDF" : (pdf.titre || pdf.title || "Ouvrir le PDF");
+            const url = safeURL(raw);
+            if (url) links.push(`<a class="resource-link" href="${escapeHTML(url)}" target="_blank" rel="noopener">▤ ${escapeHTML(label)}</a>`);
+          });
+          (lesson.videos || []).forEach((video) => {
+            const raw = typeof video === "string" ? video : (video.url || "");
+            const label = typeof video === "string" ? "Voir la vidéo" : (video.title || video.titre || "Voir la vidéo");
+            const url = safeURL(raw);
+            if (url) links.push(`<a class="resource-link" href="${escapeHTML(url)}" target="_blank" rel="noopener">▶ ${escapeHTML(label)}</a>`);
+          });
+          return `
+            <article class="course-card">
               <div class="meta">${escapeHTML(formatDate(lesson.date))}</div>
               <h4>${escapeHTML(lesson.title || "")}</h4>
               <p>${escapeHTML(lesson.summary || "")}</p>
-              <div class="resource-links">${
-                resources.length
-                  ? resources.join("")
-                  : `<span class="meta">Aucune ressource ajoutée pour le moment.</span>`
-              }</div>
-            </article>`;
-          })
-          .join("")}</div>
-      </section>`)
-    .join("");
+              <div class="resource-links">${links.length ? links.join("") : `<span class="meta">Aucune ressource ajoutée.</span>`}</div>
+            </article>
+          `;
+        }).join("")}</div>
+      </section>
+    `).join("");
+  }
 
   const emptyEl = $("#courses-empty");
   if (emptyEl) emptyEl.hidden = matching.length !== 0;
 }
 
-async function initCourses() {
-  try {
-    const response = await fetch("./data/data.json", { cache: "no-store" });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data = await response.json();
+function renderAssessments(items = []) {
+  const today = new Date().toISOString().slice(0, 10);
+  const upcoming = items.filter((e) => (e.date || "") >= today).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+  const past = items.filter((e) => (e.date || "") < today).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
 
-    allLessons = Array.isArray(data) ? data : (data.lessons || []);
-    populateChapterFilter(allLessons);
+  const renderCard = (e, isPast) => `
+    <article class="card ${isPast ? "past-card" : ""}">
+      <div class="meta">${escapeHTML(formatDate(e.date))} · ${escapeHTML(e.type || "Évaluation")}</div>
+      <h4>${escapeHTML(e.competency || "")}</h4>
+      <p><strong>Notions :</strong> ${escapeHTML(e.topics || "")}</p>
+      <p class="meta"><strong>Documents :</strong> ${escapeHTML(e.allowedMaterials || "À préciser")}</p>
+    </article>
+  `;
+
+  if ($("#assessments-upcoming")) {
+    $("#assessments-upcoming").innerHTML = upcoming.length
+      ? upcoming.map((e) => renderCard(e, false)).join("")
+      : `<p class="muted">Aucune évaluation à venir pour le moment.</p>`;
+  }
+  if ($("#assessments-past")) {
+    $("#assessments-past").innerHTML = past.length
+      ? past.map((e) => renderCard(e, true)).join("")
+      : `<p class="muted">Aucune évaluation passée enregistrée.</p>`;
+  }
+}
+
+function renderInfo(info = {}) {
+  const el = $("#info-content");
+  if (!el) return;
+  const rulesHtml = (info.rules || []).map((r) => `<li>${escapeHTML(r)}</li>`).join("");
+  const linksHtml = (info.links || []).map((l) => {
+    const url = safeURL(l.url);
+    return url ? `<li><a href="${escapeHTML(url)}" target="_blank" rel="noopener">${escapeHTML(l.label || url)}</a></li>` : "";
+  }).join("");
+
+  el.innerHTML = `
+    <article class="info-card">
+      <h4>Règles de classe</h4>
+      <ul>${rulesHtml}</ul>
+    </article>
+    <article class="info-card">
+      <h4>Récupération</h4>
+      <p>${escapeHTML(info.recovery || "À confirmer.")}</p>
+    </article>
+    <article class="info-card">
+      <h4>Liens utiles</h4>
+      <ul>${linksHtml}</ul>
+    </article>
+  `;
+}
+
+function initTheme() {
+  const saved = localStorage.getItem("theme") || "light";
+  document.documentElement.setAttribute("data-theme", saved);
+  const btn = $("#theme-toggle");
+  if (btn) {
+    btn.setAttribute("aria-pressed", String(saved === "dark"));
+    btn.textContent = saved === "dark" ? "Mode clair" : "Mode sombre";
+    btn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("theme", next);
+      btn.setAttribute("aria-pressed", String(next === "dark"));
+      btn.textContent = next === "dark" ? "Mode clair" : "Mode sombre";
+    });
+  }
+}
+
+async function initSite() {
+  initTheme();
+  try {
+    const res = await fetch("./data/data.json", { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    siteData = await res.json();
+
+    if (siteData.site?.title) {
+      $("#site-title").textContent = siteData.site.title;
+      document.title = siteData.site.title;
+    }
+    if (siteData.site?.subtitle) $("#site-subtitle").textContent = siteData.site.subtitle;
+    if (siteData.site?.schoolYear) $("#site-year").textContent = `Année scolaire ${siteData.site.schoolYear}`;
+
+    renderAnnouncements(siteData.announcements);
+    populateChapterFilter(siteData.lessons);
     updateCourseResults();
+    renderAssessments(siteData.assessments);
+    renderInfo(siteData.info);
   } catch (err) {
-    console.error("Erreur de chargement de data/data.json :", err);
-    const emptyEl = $("#courses-empty");
-    if (emptyEl) emptyEl.hidden = false;
+    console.error("Erreur chargement data/data.json :", err);
   }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  initCourses();
+  initSite();
   $("#course-search")?.addEventListener("input", updateCourseResults);
   $("#chapter-filter")?.addEventListener("change", updateCourseResults);
 });
