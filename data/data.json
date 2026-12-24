@@ -28,78 +28,49 @@
       "message": "Apporte tes questions, tes notes de cours et les exercices que tu souhaites revoir."
     }
   ],
-  "chapters": [
+  
+{
+  "lessons": [
     {
-      "id": "ch1",
-      "name": "Chap 1 et 2 ",
-      "lessons": [
+      "id": "chap1et2-revision",
+      "title": "Révision et systèmes",
+      "summary": "Corrigé et notes de cours.",
+      "chapterId": "chap1et2",
+      "chapterName": "Chapitres 1 et 2",
+      "date": "2026-10-15",
+      "keywords": ["révision", "systèmes"],
+      "pdfs": [
         {
-          "title": "Géométrie analytique et systèmes d'équations",
-          "date": "2026-12-10",
-          "summary": "Calcul des distance - Point de partage - Point milieu.",
-          "keywords": [
-            "partage",
-            "distance",
-            "milieu",
-            "pente"
-          ],
-        
-          "pdfs": [
-  {
-    "titre": "Corrigé révision",
-    "fichier": "documents/chap1et2/Corrige-revision.pdf"
-  },
-  {
-    "titre": "Systèmes - Notes",
-    "fichier": "documents/chap1et2/Systèmes - Notes.pdf"
-  }
-]
-          "videos": [
-            {
-              "title": "Point de partage",
-              "url": "https://www.youtube.com/watch?v=2dEN72fV-6s&pp=ygUoZ2VvbWV0cmllIGFuYWx5dGlxdWUgNGVtZSBzZWNvbmRhaXJlIGNzdA%3D%3D"
-            }
-          ]
+          "titre": "Corrigé de révision",
+          "fichier": "documents/chap1et2/Corrige-revision.pdf"
         },
         {
-          "title": "Domaine et image",
-          "date": "2026-12-12",
-          "summary": "Déterminer le domaine et l'image d'une fonction à partir d'une représentation graphique.",
-          "keywords": [
-            "domaine",
-            "image",
-            "graphique"
-          ],
-          "pdf": "",
-          "videos": []
+          "titre": "Systèmes - Notes",
+          "fichier": "documents/chap1et2/Systèmes - Notes.pdf"
         }
-      ]
+      ],
+      "videos": []
     },
     {
-      "id": "ch2",
-      "name": "Chapitre 2 — Les fonctions affines",
-      "lessons": [
+      "id": "chap3-intro",
+      "title": "Introduction au chapitre 3",
+      "summary": "Première fiche et capsule.",
+      "chapterId": "chap3",
+      "chapterName": "Chapitre 3",
+      "date": "2026-11-02",
+      "keywords": ["chapitre 3"],
+      "pdfs": [],
+      "videos": [
         {
-          "title": "La règle d'une fonction affine",
-          "date": "2026-12-16",
-          "summary": "Interpréter les paramètres a et b dans la règle f(x) = ax + b.",
-          "keywords": [
-            "affine",
-            "pente",
-            "ordonnée à l'origine",
-            "règle"
-          ],
-          "pdf": "",
-          "videos": [
-            {
-              "title": "La fonction affine",
-              "url": "https://www.youtube.com/results?search_query=fonction+affine+secondaire"
-            }
-          ]
+          "title": "Capsule d'introduction",
+          "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
         }
       ]
     }
-  ],
+  ]
+}
+
+  
   "evaluations": [
     {
       "title": "Examen — Les fonctions",
