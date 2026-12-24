@@ -1,99 +1,72 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Espace de cours de mathématiques : notes de cours, vidéos, évaluations et informations pratiques.">
-  <meta name="theme-color" content="#17365d">
-  <title>Mon espace de mathématiques</title>
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/app.js" defer></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Espace Cours — Secondaire</title>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <a class="skip-link" href="#main">Aller au contenu</a>
   <header class="site-header">
-    <div class="header-inner">
-      <a class="brand" href="#accueil" aria-label="Accueil">
-        <span class="brand-mark" aria-hidden="true">∑</span>
-        <span><strong>Mathématiques</strong><small>Espace de cours</small></span>
-      </a>
-      <button class="menu-toggle" id="menu-toggle" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
-      <nav class="main-nav" id="main-nav" aria-label="Navigation principale">
-        <a href="#accueil" data-page="accueil" class="nav-link active">Accueil</a>
-        <a href="#cours" data-page="cours" class="nav-link">Notes de cours</a>
-        <a href="#evaluations" data-page="evaluations" class="nav-link">Évaluations</a>
-        <a href="#infos" data-page="infos" class="nav-link">Infos pratiques</a>
-      </nav>
-      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Activer le mode sombre" title="Changer le thème">◐</button>
+    <div class="container header-inner">
+      <div>
+        <h1 id="site-title">Espace Cours</h1>
+        <p id="site-subtitle" class="muted">Chargement…</p>
+      </div>
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn" type="button" aria-pressed="false">Mode sombre</button>
+      </div>
     </div>
+    <nav class="nav-bar" aria-label="Navigation principale">
+      <div class="container nav-links">
+        <a href="#annonces">Annonces</a>
+        <a href="#cours">Notes de cours</a>
+        <a href="#evaluations">Évaluations</a>
+        <a href="#infos">Infos pratiques</a>
+      </div>
+    </nav>
   </header>
 
-  <main id="main">
-    <section class="hero" id="accueil">
-      <div class="hero-content">
-        <p class="eyebrow">TON ESPACE D'APPRENTISSAGE</p>
-        <h1>Bienvenue dans ton espace de mathématiques.</h1>
-        <p>Retrouve ici les notes de cours, les ressources utiles et les informations pour bien te préparer.</p>
-        <a class="button button-light" href="#cours">Consulter les notes de cours <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="math-card card-one">f(x) = ax + b</div>
-        <div class="math-card card-two">π ≈ 3,1416</div>
-        <div class="math-card card-three">∠ 90°</div>
-        <div class="math-orbit orbit-one"></div><div class="math-orbit orbit-two"></div>
-      </div>
+  <main class="container">
+    <section id="annonces" class="section" aria-labelledby="title-annonces">
+      <h2 id="title-annonces">Annonces importantes</h2>
+      <div id="announcements-list" class="cards-grid"></div>
     </section>
 
-    <section class="page-section" id="annonces">
-      <div class="section-heading">
-        <div><p class="eyebrow">À NE PAS MANQUER</p><h2>Annonces importantes</h2></div>
-        <span class="section-note" id="announcement-count"></span>
-      </div>
-      <div class="announcement-grid" id="announcements-list" aria-live="polite"></div>
-    </section>
-
-    <section class="page-section soft-section" id="cours">
-      <div class="section-heading">
-        <div><p class="eyebrow">APPRENDRE ET RÉVISER</p><h2>Notes de cours</h2>
-          <p class="section-intro">Choisis un chapitre ou cherche une notion pour retrouver rapidement une séance.</p>
+    <section id="cours" class="section" aria-labelledby="title-cours">
+      <div class="section-head">
+        <h2 id="title-cours">Notes de cours</h2>
+        <div class="filters">
+          <input id="course-search" type="search" placeholder="Rechercher un mot-clé…" aria-label="Rechercher un mot-clé" />
+          <select id="chapter-filter" aria-label="Filtrer par chapitre">
+            <option value="all">Tous les chapitres</option>
+          </select>
         </div>
       </div>
-      <div class="filters">
-        <label class="search-box"><span aria-hidden="true">⌕</span><input id="course-search" type="search" placeholder="Rechercher un mot-clé…" aria-label="Rechercher dans les notes de cours"></label>
-        <label class="select-label"><span class="sr-only">Filtrer par chapitre</span>
-          <select id="chapter-filter" aria-label="Filtrer par chapitre"><option value="all">Tous les chapitres</option></select>
-        </label>
-      </div>
-      <div id="courses-list" class="courses-list" aria-live="polite"></div>
-      <p class="empty-state" id="courses-empty" hidden>Aucun cours ne correspond à ta recherche.</p>
+      <div id="courses-list"></div>
+      <p id="courses-empty" class="empty-state" hidden>Aucune séance ne correspond à votre recherche.</p>
     </section>
 
-    <section class="page-section" id="evaluations">
-      <div class="section-heading">
-        <div><p class="eyebrow">PLANIFIER SES RÉVISIONS</p><h2>Évaluations et calendrier</h2>
-          <p class="section-intro">Vérifie les dates et les notions à maîtriser avant chaque évaluation.</p>
-        </div>
-      </div>
-      <div class="evaluation-columns">
-        <div><h3 class="column-title"><span class="status-dot upcoming"></span>À venir</h3><div id="upcoming-evaluations" class="evaluation-list"></div></div>
-        <div><h3 class="column-title"><span class="status-dot past"></span>Passées</h3><div id="past-evaluations" class="evaluation-list"></div></div>
-      </div>
+    <section id="evaluations" class="section" aria-labelledby="title-evaluations">
+      <h2 id="title-evaluations">Évaluations et calendrier</h2>
+      <h3>À venir</h3>
+      <div id="assessments-upcoming" class="cards-grid"></div>
+      <h3 class="mt-lg">Passées</h3>
+      <div id="assessments-past" class="cards-grid"></div>
     </section>
 
-    <section class="page-section soft-section" id="infos">
-      <div class="section-heading">
-        <div><p class="eyebrow">POUR BIEN FONCTIONNER</p><h2>Infos pratiques</h2></div>
-      </div>
-      <div class="info-grid" id="practical-info"></div>
+    <section id="infos" class="section" aria-labelledby="title-infos">
+      <h2 id="title-infos">Infos pratiques</h2>
+      <div id="info-content" class="info-grid"></div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="footer-inner">
-      <div class="brand footer-brand"><span class="brand-mark" aria-hidden="true">∑</span><span><strong>Mathématiques</strong><small>Un pas à la fois.</small></span></div>
-      <p>Un espace pour apprendre, pratiquer et progresser.</p>
-      <a href="#accueil">Retour en haut ↑</a>
+    <div class="container">
+      <p id="site-year" class="muted"></p>
     </div>
   </footer>
+
+  <script src="js/app.js" defer></script>
 </body>
 </html>
