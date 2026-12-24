@@ -49,7 +49,12 @@
           "fichier": "documents/Chap1et2/Systèmes - Notes.pdf"
         }
       ],
-      "videos": []
+      "videos": [
+        {
+          "title": "Point de partage - Allo prof",
+          "url": "https://www.youtube.com/watch?v=2dEN72fV-6s&pp=ygUoZ2VvbWV0cmllIGFuYWx5dGlxdWUgNGVtZSBzZWNvbmRhaXJlIGNzdA%3D%3D"
+        }
+      ]
     },
     {
       "id": "chap3-intro",
