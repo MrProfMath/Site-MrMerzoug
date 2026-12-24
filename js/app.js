@@ -3,8 +3,8 @@ const $ = (selector) => document.querySelector(selector);
 let siteData = {
   announcements: [],
   lessons: [],
-  assessments: [],
-  info: {}
+  evaluations: [],
+  practicalInfo: []
 };
 
 function escapeHTML(value = "") {
@@ -48,11 +48,14 @@ function renderAnnouncements(items = []) {
   if (!el) return;
   const sorted = [...items].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
   el.innerHTML = sorted.map((a) => {
-    const typeKey = (a.type || "Info").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const typeKey = (a.type || "Info")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
     return `
       <article class="card">
         <span class="badge badge-${escapeHTML(typeKey)}">${escapeHTML(a.type || "Info")}</span>
-        <div class="meta mt-sm">${escapeHTML(formatDate(a.date))}</div>
+        <div class="meta">${escapeHTML(formatDate(a.date))}</div>
         <h4>${escapeHTML(a.title || "")}</h4>
         <p>${escapeHTML(a.message || "")}</p>
       </article>
@@ -97,7 +100,9 @@ function updateCourseResults() {
   const grouped = new Map();
   matching.forEach((lesson) => {
     const id = lesson.chapterId || "autre";
-    if (!grouped.has(id)) grouped.set(id, { name: lesson.chapterName || "Autres ressources", lessons: [] });
+    if (!grouped.has(id)) {
+      grouped.set(id, { name: lesson.chapterName || "Autres ressources", lessons: [] });
+    }
     grouped.get(id).lessons.push(lesson);
   });
 
@@ -112,20 +117,30 @@ function updateCourseResults() {
             const raw = typeof pdf === "string" ? pdf : (pdf.fichier || pdf.file || pdf.url || "");
             const label = typeof pdf === "string" ? "Ouvrir le PDF" : (pdf.titre || pdf.title || "Ouvrir le PDF");
             const url = safeURL(raw);
-            if (url) links.push(`<a class="resource-link" href="${escapeHTML(url)}" target="_blank" rel="noopener">▤ ${escapeHTML(label)}</a>`);
+            if (url) {
+              links.push(
+                `<a class="resource-link" href="${escapeHTML(url)}" target="_blank" rel="noopener">▤ ${escapeHTML(label)}</a>`
+              );
+            }
           });
           (lesson.videos || []).forEach((video) => {
             const raw = typeof video === "string" ? video : (video.url || "");
             const label = typeof video === "string" ? "Voir la vidéo" : (video.title || video.titre || "Voir la vidéo");
             const url = safeURL(raw);
-            if (url) links.push(`<a class="resource-link" href="${escapeHTML(url)}" target="_blank" rel="noopener">▶ ${escapeHTML(label)}</a>`);
+            if (url) {
+              links.push(
+                `<a class="resource-link" href="${escapeHTML(url)}" target="_blank" rel="noopener">▶ ${escapeHTML(label)}</a>`
+              );
+            }
           });
           return `
             <article class="course-card">
               <div class="meta">${escapeHTML(formatDate(lesson.date))}</div>
               <h4>${escapeHTML(lesson.title || "")}</h4>
               <p>${escapeHTML(lesson.summary || "")}</p>
-              <div class="resource-links">${links.length ? links.join("") : `<span class="meta">Aucune ressource ajoutée.</span>`}</div>
+              <div class="resource-links">${
+                links.length ? links.join("") : `<span class="meta">Aucune ressource ajoutée.</span>`
+              }</div>
             </article>
           `;
         }).join("")}</div>
@@ -134,22 +149,35 @@ function updateCourseResults() {
   }
 
   const emptyEl = $("#courses-empty");
-  if (emptyEl) emptyEl.hidden = matching.length !== 0;
+  if (emptyEl) {
+    emptyEl.hidden = matching.length !== 0;
+    if (matching.length === 0) {
+      emptyEl.textContent = "Aucune séance ne correspond à votre recherche.";
+    }
+  }
 }
 
 function renderAssessments(items = []) {
   const today = new Date().toISOString().slice(0, 10);
-  const upcoming = items.filter((e) => (e.date || "") >= today).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
-  const past = items.filter((e) => (e.date || "") < today).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  const upcoming = items
+    .filter((e) => (e.date || "") >= today)
+    .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+  const past = items
+    .filter((e) => (e.date || "") < today)
+    .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
 
-  const renderCard = (e, isPast) => `
-    <article class="card ${isPast ? "past-card" : ""}">
-      <div class="meta">${escapeHTML(formatDate(e.date))} · ${escapeHTML(e.type || "Évaluation")}</div>
-      <h4>${escapeHTML(e.competency || "")}</h4>
-      <p><strong>Notions :</strong> ${escapeHTML(e.topics || "")}</p>
-      <p class="meta"><strong>Documents :</strong> ${escapeHTML(e.allowedMaterials || "À préciser")}</p>
-    </article>
-  `;
+  const renderCard = (e, isPast) => {
+    const topics = Array.isArray(e.topics) ? e.topics.join(", ") : (e.topics || "");
+    return `
+      <article class="card ${isPast ? "past-card" : ""}">
+        <div class="meta">${escapeHTML(formatDate(e.date))} · ${escapeHTML(e.type || "Évaluation")}</div>
+        <h4>${escapeHTML(e.title || e.competency || "")}</h4>
+        ${e.competency ? `<div class="meta">${escapeHTML(e.competency)}</div>` : ""}
+        <p><strong>Notions :</strong> ${escapeHTML(topics)}</p>
+        <p class="meta"><strong>Documents :</strong> ${escapeHTML(e.allowed || e.allowedMaterials || "À préciser")}</p>
+      </article>
+    `;
+  };
 
   if ($("#assessments-upcoming")) {
     $("#assessments-upcoming").innerHTML = upcoming.length
@@ -163,7 +191,7 @@ function renderAssessments(items = []) {
   }
 }
 
-function renderInfo(info = {}) {
+function renderInfoObject(info = {}) {
   const el = $("#info-content");
   if (!el) return;
   const rulesHtml = (info.rules || []).map((r) => `<li>${escapeHTML(r)}</li>`).join("");
@@ -188,49 +216,22 @@ function renderInfo(info = {}) {
   `;
 }
 
-function initTheme() {
-  const saved = localStorage.getItem("theme") || "light";
-  document.documentElement.setAttribute("data-theme", saved);
-  const btn = $("#theme-toggle");
-  if (btn) {
-    btn.setAttribute("aria-pressed", String(saved === "dark"));
-    btn.textContent = saved === "dark" ? "Mode clair" : "Mode sombre";
-    btn.addEventListener("click", () => {
-      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("theme", next);
-      btn.setAttribute("aria-pressed", String(next === "dark"));
-      btn.textContent = next === "dark" ? "Mode clair" : "Mode sombre";
-    });
-  }
-}
+function renderInfo(infoData) {
+  const el = $("#info-content");
+  if (!el) return;
 
-async function initSite() {
-  initTheme();
-  try {
-    const res = await fetch("./data/data.json", { cache: "no-store" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    siteData = await res.json();
-
-    if (siteData.site?.title) {
-      $("#site-title").textContent = siteData.site.title;
-      document.title = siteData.site.title;
-    }
-    if (siteData.site?.subtitle) $("#site-subtitle").textContent = siteData.site.subtitle;
-    if (siteData.site?.schoolYear) $("#site-year").textContent = `Année scolaire ${siteData.site.schoolYear}`;
-
-    renderAnnouncements(siteData.announcements);
-    populateChapterFilter(siteData.lessons);
-    updateCourseResults();
-    renderAssessments(siteData.assessments);
-    renderInfo(siteData.info);
-  } catch (err) {
-    console.error("Erreur chargement data/data.json :", err);
-  }
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  initSite();
-  $("#course-search")?.addEventListener("input", updateCourseResults);
-  $("#chapter-filter")?.addEventListener("change", updateCourseResults);
-});
+  if (Array.isArray(infoData)) {
+    el.innerHTML = infoData.map((block) => {
+      const linksHtml = Array.isArray(block.links)
+        ? `<ul>${block.links.map((l) => {
+            const url = safeURL(l.url);
+            return url ? `<li><a href="${escapeHTML(url)}" target="_blank" rel="noopener">${escapeHTML(l.label || url)}</a></li>` : "";
+          }).join("")}</ul>`
+        : "";
+      return `
+        <article class="info-card">
+          <h4>${escapeHTML(block.icon ? `${block.icon} ` : "")}${escapeHTML(block.title \vert{}\vert{} "")}</h4> ${block.text ? `<p>${escapeHTML(block.text)}</p>` : ""}
+          ${linksHtml}
+        </article>
+      `;
+    }).join("");
