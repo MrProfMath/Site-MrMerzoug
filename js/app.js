@@ -230,8 +230,70 @@ function renderInfo(infoData) {
         : "";
       return `
         <article class="info-card">
-          <h4>${escapeHTML(block.icon ? `${block.icon} ` : "")}${escapeHTML(block.title \vert{}\vert{} "")}</h4> ${block.text ? `<p>${escapeHTML(block.text)}</p>` : ""}
+          <h4>${escapeHTML(block.icon ? `${block.icon} ` : "")}${escapeHTML(block.title || "")}</h4>
+          ${block.text ? `<p>${escapeHTML(block.text)}</p>` : ""}
           ${linksHtml}
         </article>
       `;
     }).join("");
+    return;
+  }
+
+  renderInfoObject(infoData || {});
+}
+
+function initTheme() {
+  const saved = localStorage.getItem("theme") || "light";
+  document.documentElement.setAttribute("data-theme", saved);
+  const btn = $("#theme-toggle");
+  if (btn) {
+    btn.setAttribute("aria-pressed", String(saved === "dark"));
+    btn.textContent = saved === "dark" ? "Mode clair" : "Mode sombre";
+    btn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("theme", next);
+      btn.setAttribute("aria-pressed", String(next === "dark"));
+      btn.textContent = next === "dark" ? "Mode clair" : "Mode sombre";
+    });
+  }
+}
+
+async function initSite() {
+  initTheme();
+  try {
+    const res = await fetch("./data/data.json", { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    siteData = await res.json();
+
+    if (siteData.site?.title) {
+      if ($("#site-title")) $("#site-title").textContent = siteData.site.title;
+      document.title = siteData.site.title;
+    }
+    if (siteData.site?.subtitle && $("#site-subtitle")) {
+      $("#site-subtitle").textContent = siteData.site.subtitle;
+    }
+    if (siteData.site?.schoolYear && $("#site-year")) {
+      $("#site-year").textContent = `Année scolaire ${siteData.site.schoolYear}`;
+    }
+
+    renderAnnouncements(siteData.announcements || []);
+    populateChapterFilter(siteData.lessons || []);
+    updateCourseResults();
+    renderAssessments(siteData.evaluations || siteData.assessments || []);
+    renderInfo(siteData.practicalInfo || siteData.info || []);
+  } catch (err) {
+    console.error("Erreur chargement data/data.json :", err);
+    const emptyEl = $("#courses-empty");
+    if (emptyEl) {
+      emptyEl.hidden = false;
+      emptyEl.textContent = `Impossible de charger data/data.json (${err.message}). Vérifie la syntaxe JSON et le chemin.`;
+    }
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  initSite();
+  $("#course-search")?.addEventListener("input", updateCourseResults);
+  $("#chapter-filter")?.addEventListener("change", updateCourseResults);
+});
