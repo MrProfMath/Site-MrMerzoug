@@ -61,14 +61,19 @@
       ]
     },
     {
-      "id": "chap3-intro",
-      "title": "Introduction au chapitre 3",
+      "id": "chap3-triangle",
+      "title": "Chapitre 3 - Géométrie euclidienne",
       "summary": "Première fiche et capsule.",
       "chapterId": "chap3",
       "chapterName": "Chapitre 3",
       "date": "2026-11-02",
       "keywords": ["chapitre 3"],
-      "pdfs": [],
+      "pdfs": [
+        {
+          "titre": "Notes géométrie euclidienne",
+          "fichier": "documents/Chap3/Notes-triangles.pdf"
+        },
+      ],
       "videos": [
         {
           "title": "Capsule d'introduction",
