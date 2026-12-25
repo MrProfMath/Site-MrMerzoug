@@ -23,7 +23,7 @@
       "message": "Révise les notions du chapitre et refais les exercices vus en classe."
     },
     {
-      "title": "Exemple : récupération du jeudi",
+      "title": "Récupérations ",
       "date": "2027-01-07",
       "type": "reminder",
       "priority": "medium",
@@ -124,7 +124,7 @@
     {
       "icon": "◷",
       "title": "Récupération",
-      "text": "Exemple : jeudi de 12 h 15 à 12 h 45. Confirme les disponibilités et le local avec ton enseignant."
+      "text": "Jour 5 et jour 7 à 11h05. Jour 8 à 15h15"
     },
     {
       "icon": "↗",
