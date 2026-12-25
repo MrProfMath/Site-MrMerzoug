@@ -30,7 +30,8 @@
       "message": "Apporte tes questions, tes notes de cours et les exercices que tu souhaites revoir."
     }
   ],
-  "lessons": [
+  "lessons": 
+  [
     {
       "id": "chap1et2-revision",
       "title": " Géométrie analytique et systèmes d'équations",
@@ -39,7 +40,8 @@
       "chapterName": "Chapitres 1 et 2",
       "date": "2026-10-15",
       "keywords": ["révision", "systèmes"],
-      "pdfs": [
+      "pdfs": 
+      [
         {
           "titre": "Notes de géométrie analytique",
           "fichier": "documents/Chap1et2/Géométrie-analytique.pdf"
@@ -53,7 +55,8 @@
           "fichier": "documents/Chap1et2/Systèmes - Notes.pdf"
         }
       ],
-      "videos": [
+      "videos": 
+      [
         {
           "title": "Point de partage - Allo prof",
           "url": "https://www.youtube.com/watch?v=2dEN72fV-6s&pp=ygUoZ2VvbWV0cmllIGFuYWx5dGlxdWUgNGVtZSBzZWNvbmRhaXJlIGNzdA%3D%3D"
@@ -68,13 +71,15 @@
       "chapterName": "Chapitre 3",
       "date": "2026-11-02",
       "keywords": ["chapitre 3"],
-      "pdfs": [
+      "pdfs": 
+      [
         {
           "titre": "Notes géométrie euclidienne",
           "fichier": "documents/chap3/Notes-triangles.pdf"
         }
       ],
-      "videos": [
+      "videos": 
+      [
         {
           "title": "Capsule d'introduction",
           "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
