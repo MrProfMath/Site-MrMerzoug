@@ -41,6 +41,10 @@
       "keywords": ["révision", "systèmes"],
       "pdfs": [
         {
+          "titre": "Notes de géométrie analytique",
+          "fichier": "documents/Chap1et2/Géométrie-analytique.pdf"
+        },
+        {
           "titre": "Corrigé de révision",
           "fichier": "documents/Chap1et2/Corrige-revision.pdf"
         },
